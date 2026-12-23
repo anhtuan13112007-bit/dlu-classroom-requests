@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DLU RequestMaster v2.1 — 12-Mode Study Engine + Resilient AI + Flashcard Typing
+   DLU RequestMaster v2.2 — 12-Mode Study Engine + Gemini Grading Prompt
    ========================================================================== */
 
 (function () {
@@ -7,165 +7,15 @@
 
   const DATA = window.DLU_DATA;
   const STORAGE_KEY = "dlu_request_master_v2";
-  const AI_STORAGE_KEY = "dlu_ai_config_v2";
 
   // ------------------------------------------------------------------------
-  // 1. Multi-Provider AI Configuration, Auto-Discovery & Built-in Zero-Key AI
+  // 1. Built-in Offline Pedagogical Assistant & Gemini Prompt Builders
   // ------------------------------------------------------------------------
-  const AI_PROVIDERS = {
-    builtin: {
-      name: "AI Nội Bộ (0đ)",
-      defaultModel: "dlu-pedagogy-local-v2",
-      hint: "Hoạt động tức thì 100% không cần API Key, phân tích ngữ pháp sư phạm và tạo đề trực tiếp từ Cẩm nang Đại học Đà Lạt.",
-      type: "builtin"
-    },
-    gemini: {
-      name: "Google Gemini",
-      defaultModel: "gemini-3.8-flash",
-      hint: "Khuyên dùng: gemini-3.8-flash (hoặc bấm '🔍 Dò Model từ Key' để tự chọn model mới nhất mà Key của bạn hỗ trợ). Lấy key tại aistudio.google.com.",
-      type: "gemini"
-    },
-    groq: {
-      name: "Groq Cloud",
-      defaultModel: "llama-3.3-70b-versatile",
-      endpoint: "https://api.groq.com/openai/v1/chat/completions",
-      modelsEndpoint: "https://api.groq.com/openai/v1/models",
-      hint: "Key bắt đầu bằng gsk_... Lấy miễn phí tại console.groq.com (llama-3.3-70b-versatile, llama-3.1-8b-instant).",
-      type: "openai"
-    },
-    mistral: {
-      name: "Mistral AI",
-      defaultModel: "mistral-small-latest",
-      endpoint: "https://api.mistral.ai/v1/chat/completions",
-      modelsEndpoint: "https://api.mistral.ai/v1/models",
-      hint: "Free tier tại console.mistral.ai (mistral-small-latest hoặc open-mistral-nemo).",
-      type: "openai"
-    },
-    deepseek: {
-      name: "DeepSeek",
-      defaultModel: "deepseek-chat",
-      endpoint: "https://api.deepseek.com/chat/completions",
-      modelsEndpoint: "https://api.deepseek.com/models",
-      hint: "Key bắt đầu bằng sk-... tại platform.deepseek.com (deepseek-chat).",
-      type: "openai"
-    },
-    openrouter: {
-      name: "OpenRouter Free",
-      defaultModel: "deepseek/deepseek-chat-v3-0324:free",
-      endpoint: "https://openrouter.ai/api/v1/chat/completions",
-      modelsEndpoint: "https://openrouter.ai/api/v1/models",
-      hint: "Key bắt đầu bằng sk-or-... tại openrouter.ai. Hệ thống sẽ tự tìm các model miễn phí (:free).",
-      type: "openai"
-    }
-  };
-
-  let aiConfig = loadAIConfig();
-
-  function loadAIConfig() {
-    try {
-      const raw = localStorage.getItem(AI_STORAGE_KEY) || localStorage.getItem("dlu_ai_config_v1");
-      if (!raw) return { provider: "builtin", model: AI_PROVIDERS.builtin.defaultModel, apiKey: "" };
-      const parsed = JSON.parse(raw);
-      const prov = AI_PROVIDERS[parsed.provider] ? parsed.provider : "builtin";
-      let model = parsed.model || AI_PROVIDERS[prov].defaultModel;
-      // Upgrade retired gemini-2.5-flash default transparently
-      if (prov === "gemini" && model === "gemini-2.5-flash") {
-        model = AI_PROVIDERS.gemini.defaultModel;
-      }
-      return {
-        provider: prov,
-        model,
-        apiKey: parsed.apiKey || ""
-      };
-    } catch {
-      return { provider: "builtin", model: AI_PROVIDERS.builtin.defaultModel, apiKey: "" };
-    }
-  }
-
-  function saveAIConfig(cfg) {
-    aiConfig = { ...cfg };
-    try {
-      localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(aiConfig));
-    } catch {
-      // Ignore quota errors
-    }
-    updateAIStatusUI();
-  }
-
-  function detectProviderFromKey(key) {
-    const k = (key || "").trim();
-    if (!k) return null;
-    if (k.startsWith("AIza")) return "gemini";
-    if (k.startsWith("gsk_")) return "groq";
-    if (k.startsWith("sk-or-")) return "openrouter";
-    return null;
-  }
-
-  function updateAIStatusUI() {
-    const btn = document.getElementById("open-ai-modal-btn");
-    const lbl = document.getElementById("ai-status-label");
-    if (!btn || !lbl) return;
-    if (aiConfig.provider === "builtin") {
-      btn.classList.add("connected");
-      lbl.textContent = "AI Nội Bộ (0đ • Sẵn sàng)";
-    } else if (aiConfig.apiKey && aiConfig.apiKey.trim()) {
-      btn.classList.add("connected");
-      lbl.textContent = `AI: ${AI_PROVIDERS[aiConfig.provider].name}`;
-    } else {
-      btn.classList.remove("connected");
-      lbl.textContent = "Cài AI Free Key";
-    }
-  }
-
-  // Built-in Zero-Key Pedagogical AI Engine (100% Local & Instant)
   const LocalPedagogicalAI = {
     answer(prompt) {
       const p = prompt.toLowerCase();
 
-      // 1. Mode 5: Sentence Grading
-      if (prompt.includes("Đề gợi ý:") && prompt.includes("Câu sinh viên viết:")) {
-        const promptMatch = prompt.match(/Đề gợi ý:\s*"([^"]+)"/);
-        const ansMatch = prompt.match(/Đáp án chuẩn tham khảo:\s*"([^"]+)"/);
-        const userMatch = prompt.match(/Câu sinh viên viết:\s*"([^"]*)"/);
-        const qPrompt = promptMatch ? promptMatch[1] : "";
-        const refAns = ansMatch ? ansMatch[1] : "";
-        const userAns = userMatch ? userMatch[1] : "";
-
-        const item =
-          DATA.exercises.type1.find((x) => x.prompt === qPrompt) || {
-            prompt: qPrompt,
-            answer: refAns,
-            acceptedAnswers: [refAns],
-            isQuestion: qPrompt.includes("?")
-          };
-
-        if (!userAns || userAns.startsWith("(Học viên chưa")) {
-          return [
-            `📘 HƯỚNG DẪN TỪNG BƯỚC CHO ĐỀ: "${qPrompt}"`,
-            `1. Xác định dạng câu: ${qPrompt.includes("?") ? "Có dấu '?' → BẮT BUỘC dùng Nghi vấn lịch sự (Could you please... / Would you mind...)." : "Không có dấu '?' → Dùng câu mệnh lệnh lịch sự (Please + V nguyên mẫu...)."}`,
-            `2. Bổ sung mảnh ghép xanh dương: kiểm tra mạo từ (a/an/the), tính từ sở hữu (your) và giới từ cố định.`,
-            `3. Câu mẫu chuẩn sư phạm: "${refAns}"`,
-            item.explanation ? `💡 Ghi chú: ${item.explanation}` : ""
-          ]
-            .filter(Boolean)
-            .join("\n");
-        }
-
-        const evalRes = evaluateRequest(userAns, item);
-        const score = evalRes.isCorrect ? "10/10" : userAns.split(/\s+/).length >= 3 ? "7.5/10" : "5/10";
-        return [
-          `📊 CHẤM ĐIỂM 3 TIÊU CHÍ (${score}):`,
-          `• Grammar (Ngữ pháp): ${evalRes.grammar}`,
-          `• Clarity (Rõ ràng, đủ mảnh ghép): ${evalRes.clarity}`,
-          `• Appropriateness (Ngữ cảnh giáo viên): ${evalRes.appropriateness}`,
-          `\n✅ Đáp án chuẩn gợi ý: "${refAns}"`,
-          item.explanation ? `💡 Giải thích chi tiết: ${item.explanation}` : ""
-        ]
-          .filter(Boolean)
-          .join("\n");
-      }
-
-      // 2. Mode 10: Student Roleplay
+      // 1. Mode 10: Student Roleplay
       if (prompt.includes("đóng vai một học sinh")) {
         const lineMatch = prompt.match(/Giáo viên vừa nói trong lớp học:\s*"([^"]+)"/);
         const line = lineMatch ? lineMatch[1] : "";
@@ -183,7 +33,7 @@
         ].join("\n");
       }
 
-      // 3. Mode 12: Individual Term Analysis
+      // 2. Mode 12: Individual Term Analysis
       if (prompt.includes('Phân tích nhanh cụm từ "')) {
         const termMatch = prompt.match(/Phân tích nhanh cụm từ "([^"]+)"/);
         const term = termMatch ? termMatch[1] : "";
@@ -198,7 +48,7 @@
         }
       }
 
-      // 4. Mode 9: Generate 5 quiz questions from Hard Box
+      // 3. Mode 9: Generate 5 quiz questions from Hard Box
       if (p.includes("5 câu trắc nghiệm") || p.includes("sinh 5 câu")) {
         const hard = getAllVocabItems().filter((v) => state.srsRatings[v.id] === "hard");
         const pool = (hard.length >= 3 ? hard : getAllVocabItems()).slice(0, 5);
@@ -211,7 +61,7 @@
         return lines.join("\n");
       }
 
-      // 5. Mode 9: Mnemonics or Preposition Traps or General Grammar Q&A
+      // 4. Mode 9: Mnemonics or Preposition Traps or General Grammar Q&A
       if (p.includes("mẹo nhớ") || p.includes("cụm động từ")) {
         return [
           "🧠 MẸO NHỚ NHANH CÁC PHRASAL VERBS LỚP HỌC:",
@@ -240,194 +90,80 @@
         "• Phủ định: Please don't + V(nguyên mẫu) + O.",
         "• Nghi vấn lịch sự (khi đề có dấu '?'): Could / Would you please + V(nguyên mẫu) + O?",
         "• Trang trọng B1–B2: Would you mind + V-ing + O? / I'd appreciate it if you could + V...",
-        "💡 Mẹo: Bạn có thể dán API Key miễn phí từ Groq (gsk_...) hoặc Google AI Studio (AIza...) để mở khóa trả lời AI tự do nâng cao!"
+        "💡 Mẹo: Bạn có thể bấm nút \"📋 Copy Prompt sang Gemini\" để sao chép câu hỏi và dán thẳng vào Gemini để được giải đáp chuyên sâu hơn!"
       ].join("\n");
     }
   };
 
-  const AIEngine = {
-    isConfigured() {
-      return aiConfig.provider === "builtin" || Boolean(aiConfig.apiKey && aiConfig.apiKey.trim().length > 6);
-    },
-
-    async discoverModels(provider, apiKey) {
-      const key = (apiKey || "").trim();
-      const prov = AI_PROVIDERS[provider];
-      if (!prov || provider === "builtin") return [AI_PROVIDERS.builtin.defaultModel];
-      if (!key) throw new Error("Vui lòng nhập API Key trước khi dò model.");
-
-      if (prov.type === "gemini") {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-        const valid = (data.models || [])
-          .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
-          .map((m) => m.name.replace(/^models\//, ""))
-          .filter((n) => /gemini/i.test(n) && !/embedding|aqa|imagen|veo/i.test(n));
-        // Prioritize newest flash models
-        valid.sort((a, b) => {
-          const score = (s) => (/flash/i.test(s) ? 10 : 0) + (/3\./.test(s) ? 5 : /2\.5/.test(s) ? 3 : 0);
-          return score(b) - score(a);
-        });
-        if (!valid.length) throw new Error("Không tìm thấy model generateContent nào trên Key này.");
-        return valid;
-      }
-
-      if (prov.modelsEndpoint) {
-        const res = await fetch(prov.modelsEndpoint, {
-          headers: { Authorization: `Bearer ${key}` }
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-        let ids = (data.data || []).map((m) => m.id).filter(Boolean);
-        if (provider === "openrouter") {
-          const freeIds = ids.filter((id) => id.includes(":free"));
-          if (freeIds.length) ids = freeIds;
-        } else if (provider === "groq") {
-          ids = ids.filter((id) => !/whisper|tts|guard/i.test(id));
-        }
-        return ids.slice(0, 25);
-      }
-      return [prov.defaultModel];
-    },
-
-    async callGeminiRaw(model, key, prompt, systemInstruction) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.55 }
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        const msg = data?.error?.message || `Gemini HTTP ${res.status}`;
-        const err = new Error(msg);
-        err.status = res.status;
-        throw err;
-      }
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    },
-
-    async callOpenAIRaw(provider, model, key, prompt, systemInstruction) {
-      const prov = AI_PROVIDERS[provider];
-      const headers = {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${key}`
-      };
-      if (provider === "openrouter") {
-        headers["HTTP-Referer"] = window.location.origin;
-        headers["X-Title"] = "DLU RequestMaster";
-      }
-      const res = await fetch(prov.endpoint, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          model,
-          messages: [
-            { role: "system", content: systemInstruction },
-            { role: "user", content: prompt }
-          ],
-          temperature: 0.55
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        const msg = data?.error?.message || `${prov.name} HTTP ${res.status}`;
-        throw new Error(msg);
-      }
-      return data?.choices?.[0]?.message?.content || "";
-    },
-
-    async askStrictExternal(prompt, systemInstruction) {
-      let provider = aiConfig.provider;
-      const key = (aiConfig.apiKey || "").trim();
-      const detected = detectProviderFromKey(key);
-      if (detected && detected !== provider) {
-        provider = detected;
-        aiConfig.provider = detected;
-        aiConfig.model = AI_PROVIDERS[detected].defaultModel;
-        saveAIConfig(aiConfig);
-      }
-
-      const prov = AI_PROVIDERS[provider];
-      let model = (aiConfig.model || prov.defaultModel).trim();
-
-      if (prov.type === "gemini") {
-        try {
-          return await this.callGeminiRaw(model, key, prompt, systemInstruction);
-        } catch (firstErr) {
-          // 1) Check if Google explicitly recommended a newer model in the error message (e.g. models/gemini-3.8-flash)
-          const suggested = firstErr.message.match(/models\/([a-zA-Z0-9._-]+)/);
-          if (suggested && suggested[1] && suggested[1] !== model) {
-            try {
-              const txt = await this.callGeminiRaw(suggested[1], key, prompt, systemInstruction);
-              saveAIConfig({ provider, model: suggested[1], apiKey: key });
-              return txt;
-            } catch {
-              // continue to listModels
-            }
-          }
-          // 2) Dynamically discover available generateContent models for this API key
-          try {
-            const avail = await this.discoverModels("gemini", key);
-            for (const cand of avail.slice(0, 3)) {
-              if (cand === model) continue;
-              try {
-                const txt = await this.callGeminiRaw(cand, key, prompt, systemInstruction);
-                saveAIConfig({ provider, model: cand, apiKey: key });
-                return txt;
-              } catch {
-                // try next
-              }
-            }
-          } catch {
-            // ignore discovery error and throw original
-          }
-          throw firstErr;
-        }
-      }
-
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
       try {
-        return await this.callOpenAIRaw(provider, model, key, prompt, systemInstruction);
-      } catch (firstErr) {
-        // Attempt OpenAI-compatible model discovery fallback on 404/model errors
-        if (/model|not found|does not exist|decommissioned/i.test(firstErr.message)) {
-          try {
-            const avail = await this.discoverModels(provider, key);
-            for (const cand of avail.slice(0, 2)) {
-              if (cand === model) continue;
-              try {
-                const txt = await this.callOpenAIRaw(provider, cand, key, prompt, systemInstruction);
-                saveAIConfig({ provider, model: cand, apiKey: key });
-                return txt;
-              } catch {
-                // try next
-              }
-            }
-          } catch {
-            // ignore
-          }
-        }
-        throw firstErr;
-      }
-    },
-
-    async ask(prompt, systemInstruction = "Bạn là giảng viên Sư phạm Tiếng Anh tại Đại học Đà Lạt. Hãy giải thích ngắn gọn, dễ hiểu bằng tiếng Việt kèm ví dụ tiếng Anh chuẩn lớp học.") {
-      if (aiConfig.provider === "builtin" || !aiConfig.apiKey.trim()) {
-        return LocalPedagogicalAI.answer(prompt);
-      }
-      try {
-        return await this.askStrictExternal(prompt, systemInstruction);
-      } catch (err) {
-        const local = LocalPedagogicalAI.answer(prompt);
-        return `⚠️ Không gọi được ${AI_PROVIDERS[aiConfig.provider].name} (${err.message}).\n\n⚡ Đã tự động chuyển sang AI Sư Phạm Nội Bộ trả lời thay:\n\n${local}`;
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fallback below
       }
     }
-  };
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function buildGeminiGradingPrompt(item, userText) {
+    const lines = [
+      "Bạn là giảng viên Sư phạm Tiếng Anh giàu kinh nghiệm. Hãy đóng vai người chấm bài môn \"Viết câu yêu cầu trong lớp học tiếng Anh\" (Request Construction Test) với vai người nói là giáo viên dạy tiếng Anh tại trường học.",
+      "",
+      "THÔNG TIN BÀI LÀM CỦA TÔI:",
+      `- Cấp độ mục tiêu: ${item.level}`,
+      `- Từ gợi ý đề bài: ${item.prompt}`
+    ];
+    if (item.vi) {
+      lines.push(`- Gợi ý nghĩa tiếng Việt: ${item.vi}`);
+    }
+    lines.push(
+      `- Câu tôi tự viết: "${userText}"`,
+      `- Đáp án tham khảo: "${item.answer}" (Lưu ý: vẫn chấp nhận cách diễn đạt khác nếu đúng ngữ pháp, tự nhiên và sát đề bài.)`,
+      "",
+      "YÊU CẦU CHẤM & SỬA CHI TIẾT BẰNG TIẾNG VIỆT:",
+      "1. Ngữ pháp sai ở đâu? Kiểm tra cấu trúc câu yêu cầu, dạng động từ (V-inf / V-ing), mạo từ (a/an/the), tính từ sở hữu, giới từ, chính tả và quy tắc dấu hỏi '?' (nếu đề có '?' thì phải dùng câu nghi vấn lịch sự). Chỉ rõ từng lỗi sai và giải thích cách sửa.",
+      "2. Đặt câu như thế này có phù hợp ngữ cảnh chưa? Đánh giá mức độ lịch sự, sắc thái của giáo viên khi giao tiếp/điều phối học sinh trên lớp và độ phù hợp với cấp độ mục tiêu.",
+      "3. Có bị sai từ vựng không? Kiểm tra cách dùng từ, phrasal verbs, collocations (cụm từ cố định) xem có sai nghĩa hoặc dùng từ thiếu tự nhiên không.",
+      "4. Đề xuất câu hoàn chỉnh: Viết lại câu đã sửa chuẩn nhất, đồng thời gợi ý thêm 1 cách diễn đạt tương đương tự nhiên hơn (nếu có).",
+      "5. Chấm điểm trên thang điểm 10:",
+      "   - Ngữ pháp: .../4",
+      "   - Phù hợp ngữ cảnh sư phạm: .../3",
+      "   - Từ vựng & độ tự nhiên: .../3",
+      "   - TỔNG ĐIỂM: .../10",
+      "   - Nhận xét rút kinh nghiệm ngắn gọn (1–2 câu)."
+    );
+    return lines.join("\n");
+  }
+
+  function buildGeminiQAPrompt(question) {
+    return [
+      "Bạn là giảng viên Sư phạm Tiếng Anh tại trường đại học.",
+      "Hãy giải đáp chi tiết câu hỏi sau liên quan đến chủ đề \"Câu yêu cầu trong lớp học tiếng Anh\" (Classroom Requests, cấp độ A1–B2):",
+      "",
+      `Câu hỏi của tôi: "${question}"`,
+      "",
+      "Yêu cầu trả lời rõ ràng bằng tiếng Việt, có:",
+      "1. Giải thích ngắn gọn, dễ hiểu kèm công thức (nếu có).",
+      "2. Ít nhất 2 ví dụ câu tiếng Anh chuẩn giáo viên đứng lớp (kèm dịch tiếng Việt).",
+      "3. Các lỗi sai sinh viên thường mắc và mẹo ghi nhớ nhanh."
+    ].join("\n");
+  }
 
   // ------------------------------------------------------------------------
   // 2. App State Manager & Shuffled Deck Engine
@@ -438,6 +174,7 @@
     gridCollapsed: false,
     deckFilter: "all",
     shuffleOrder: true,
+    m5ShowVi: false,
     xp: 0,
     streak: 0,
     solvedExercises: {},
@@ -771,14 +508,14 @@
     m2: { cat: "LUYỆN TẬP", title: "Trắc nghiệm (30s mỗi câu)", shortcut: "Phím 1–4: Chọn đáp án • Enter: Câu tiếp" },
     m3: { cat: "NGHE", title: "Listening & Shadowing (Oxford UK)", shortcut: "Space: Nghe lại • Enter: Kiểm tra" },
     m4: { cat: "VIẾT", title: "Gõ nghĩa & Gõ từ Active Recall", shortcut: "Không cần gõ dấu • Enter: Kiểm tra / Câu tiếp" },
-    m5: { cat: "VIẾT CÂU", title: "Viết câu yêu cầu theo gợi ý + AI Chấm", shortcut: "Enter: Kiểm tra 3 tiêu chí sư phạm" },
+    m5: { cat: "VIẾT CÂU", title: "Viết câu yêu cầu theo gợi ý + Prompt chấm điểm Gemini", shortcut: "Enter: Kiểm tra 3 tiêu chí sư phạm • Tạo Prompt chấm thang 10 trên Gemini" },
     m6: { cat: "TRÒ CHƠI", title: "Nối từ Speed Match (5 Tim • 90s)", shortcut: "Chọn cặp Anh (IPA) ↔ Việt" },
     m7: { cat: "TRÒ CHƠI", title: "Minigame Đa Dạng (Đoán chữ • Xếp câu • 60s Đúng/Sai)", shortcut: "Chơi nhanh để ghi nhớ cụm từ & ngữ pháp" },
-    m8: { cat: "CẤU TRÚC", title: "Ngữ pháp, 16 Câu mẫu & Trọn bộ Đề 47 câu A1–B2", shortcut: "Toàn bộ lý thuyết, giải đáp & 4 dạng bài tập" },
-    m9: { cat: "AI TUTOR", title: "Trợ lý AI (Nội bộ 0đ + Gemini / Groq / Mistral / DeepSeek)", shortcut: "Sinh đề từ hộp Quên & giải thích ngữ pháp tức thì" },
-    m10: { cat: "ĐÓNG VAI", title: "Speaking & AI Classroom Roleplay", shortcut: "Thu âm Micro hoặc đối thoại đóng vai giáo viên" },
+    m8: { cat: "CẤU TRÚC", title: "Ngữ pháp, 16 Câu mẫu & Trọn bộ Đề 67 câu A1–B2", shortcut: "Toàn bộ lý thuyết, giải đáp & 4 dạng bài tập" },
+    m9: { cat: "TRỢ LÝ", title: "Trợ lý Sư phạm Nội bộ & Tạo Prompt Gemini", shortcut: "Hoạt động offline 100%, không cần API Key" },
+    m10: { cat: "ĐÓNG VAI", title: "Speaking & Classroom Roleplay", shortcut: "Thu âm Micro hoặc đối thoại đóng vai giáo viên" },
     m11: { cat: "TỔNG HỢP", title: "Bài kiểm tra Tổng hợp (Thang điểm 10)", shortcut: "Reading • Writing • Listening • Error Fix" },
-    m12: { cat: "TRA CỨU", title: "Sổ từ vựng & Cụm từ IPA Oxford UK (40 mục)", shortcut: "Tìm kiếm, lọc Leitner & phân tích AI" }
+    m12: { cat: "TRA CỨU", title: "Sổ từ vựng & Cụm từ IPA Oxford UK (40 mục)", shortcut: "Tìm kiếm, lọc Leitner & phân tích nhanh" }
   };
 
   let activeMode = "m1";
@@ -823,6 +560,8 @@
     m4Idx: 0,
     m5Idx: 0,
     m5HintLevel: 0,
+    m5LevelFilter: "all",
+    m5TypedVal: "",
     m6Cards: [],
     m6Selected: null,
     m6Hearts: 5,
@@ -868,9 +607,10 @@
     } else if (activeMode === "m4") {
       mState.m4Idx = pickDifferentRandomIndex(mState.m4Idx % deckLen, deckLen);
     } else if (activeMode === "m5") {
-      const poolLen = DATA.sample16Sentences.length + DATA.exercises.type1.length;
+      const poolLen = getM5Pool().length;
       mState.m5Idx = pickDifferentRandomIndex(mState.m5Idx % poolLen, poolLen);
       mState.m5HintLevel = 0;
+      mState.m5TypedVal = "";
     } else if (activeMode === "m6") {
       renderMode6SpeedMatch(document.getElementById("workspace-stage"), true);
       return;
@@ -1403,10 +1143,10 @@
   }
 
   // ========================================================================
-  // MODE 5: Viết câu yêu cầu + Hiện dần từ gợi ý + AI Chấm 3 tiêu chí
+  // MODE 5: Viết câu yêu cầu + Lọc cấp độ + Prompt chấm điểm Gemini
   // ========================================================================
-  function renderMode5SentenceWrite(stage) {
-    const pool = [
+  function getM5FullPool() {
+    return [
       ...DATA.sample16Sentences.map((s) => ({
         id: `s16-${s.num}`,
         level: s.num <= 5 ? "A2" : s.num <= 12 ? "B1" : "B2",
@@ -1420,33 +1160,66 @@
       })),
       ...DATA.exercises.type1
     ];
-    const item = pool[mState.m5Idx % pool.length];
+  }
+
+  function getM5Pool(levelFilter = mState.m5LevelFilter) {
+    const full = getM5FullPool();
+    if (levelFilter === "all") return full;
+    if (levelFilter === "A1-A2") return full.filter((x) => x.level === "A1" || x.level === "A2");
+    return full.filter((x) => x.level === levelFilter);
+  }
+
+  function renderMode5SentenceWrite(stage) {
+    const fullPool = getM5FullPool();
+    const counts = {
+      all: fullPool.length,
+      "A1-A2": fullPool.filter((x) => x.level === "A1" || x.level === "A2").length,
+      B1: fullPool.filter((x) => x.level === "B1").length,
+      "B1+": fullPool.filter((x) => x.level === "B1+").length,
+      B2: fullPool.filter((x) => x.level === "B2").length
+    };
+    const pool = getM5Pool();
+    const safeIdx = mState.m5Idx % pool.length;
+    const item = pool[safeIdx];
     const words = item.answer.split(/\s+/);
     const revealedHint = mState.m5HintLevel > 0 ? words.slice(0, mState.m5HintLevel).join(" ") + " ..." : "";
 
     stage.innerHTML = `
+      <div class="tabs-bar" style="margin-bottom:12px;">
+        <button class="btn btn-sm ${mState.m5LevelFilter === "all" ? "btn-primary" : "btn-secondary"}" data-m5-lvl="all">Tất cả (${counts.all})</button>
+        <button class="btn btn-sm ${mState.m5LevelFilter === "A1-A2" ? "btn-primary" : "btn-secondary"}" data-m5-lvl="A1-A2">A1–A2 (${counts["A1-A2"]})</button>
+        <button class="btn btn-sm ${mState.m5LevelFilter === "B1" ? "btn-primary" : "btn-secondary"}" data-m5-lvl="B1">B1 (${counts.B1})</button>
+        <button class="btn btn-sm ${mState.m5LevelFilter === "B1+" ? "btn-primary" : "btn-secondary"}" data-m5-lvl="B1+">B1+ (${counts["B1+"]})</button>
+        <button class="btn btn-sm ${mState.m5LevelFilter === "B2" ? "btn-primary" : "btn-secondary"}" data-m5-lvl="B2">B2 (${counts.B2})</button>
+      </div>
+
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div style="display:flex; gap:8px; align-items:center;">
           <span class="badge ${levelBadgeClass(item.level)}">${escapeHTML(item.level)}</span>
-          <strong>Câu ${(mState.m5Idx % pool.length) + 1} / ${pool.length}</strong>
+          <strong>Câu ${safeIdx + 1} / ${pool.length}</strong>
           <button class="btn btn-sm btn-random" id="m5-random-btn">🎲 Câu ngẫu nhiên</button>
         </div>
-        <button class="btn btn-sm btn-ghost" id="m5-speak">🔊 Nghe câu mẫu</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm ${state.m5ShowVi ? "btn-primary" : "btn-secondary"}" id="m5-toggle-vi" title="Bật hoặc tắt gợi ý nghĩa tiếng Việt">
+            ${state.m5ShowVi ? "🙈 Ẩn gợi ý nghĩa" : "👁️ Hiện gợi ý nghĩa"}
+          </button>
+          <button class="btn btn-sm btn-ghost" id="m5-speak">🔊 Nghe câu mẫu</button>
+        </div>
       </div>
 
       <div class="prompt-display">
         <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px;">Từ gợi ý đề bài (Chú ý dấu '?' ở cuối nếu là câu hỏi lịch sự):</div>
         <div class="mono-prompt">${escapeHTML(item.prompt)}</div>
-        ${item.vi ? `<div style="font-size:0.84rem; color:var(--text-secondary); margin-top:6px;">🇻🇳 Gợi ý nghĩa: ${escapeHTML(item.vi)}</div>` : ""}
+        ${state.m5ShowVi && item.vi ? `<div style="font-size:0.84rem; color:var(--text-secondary); margin-top:6px;">🇻🇳 Gợi ý nghĩa: ${escapeHTML(item.vi)}</div>` : ""}
         ${revealedHint ? `<div style="margin-top:8px; color:var(--accent-cyan); font-weight:700;">💡 Đã mở gợi ý: ${escapeHTML(revealedHint)}</div>` : ""}
       </div>
 
-      <input type="text" id="m5-input" class="answer-input" placeholder="Viết câu yêu cầu hoàn chỉnh bằng tiếng Anh..." autocomplete="off" />
+      <input type="text" id="m5-input" class="answer-input" value="${escapeHTML(mState.m5TypedVal)}" placeholder="Viết câu yêu cầu hoàn chỉnh bằng tiếng Anh..." autocomplete="off" />
 
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
         <button class="btn btn-primary" id="m5-check">✅ Kiểm tra 3 tiêu chí</button>
         <button class="btn btn-secondary" id="m5-hint">💡 Hiện thêm 1 từ (${mState.m5HintLevel}/${words.length})</button>
-        <button class="btn btn-ai" id="m5-ai-grade">🤖 Nhờ AI chấm &amp; nhận xét</button>
+        <button class="btn btn-ai" id="m5-gemini-prompt">📋 Tạo &amp; Copy Prompt chấm điểm Gemini</button>
         <div style="display:flex; gap:8px; margin-left:auto;">
           <button class="btn btn-secondary" id="m5-prev">⬅️ Câu trước</button>
           <button class="btn btn-secondary" id="m5-next">Câu tiếp ➡️</button>
@@ -1458,6 +1231,10 @@
 
     const input = document.getElementById("m5-input");
     const fb = document.getElementById("m5-feedback");
+    input.addEventListener("input", () => {
+      mState.m5TypedVal = input.value;
+    });
+
     function checkM5() {
       const res = evaluateRequest(input.value, item);
       if (res.isCorrect) {
@@ -1479,7 +1256,22 @@
         </div>`;
     }
 
+    stage.querySelectorAll("[data-m5-lvl]").forEach((btn) => {
+      btn.onclick = () => {
+        mState.m5LevelFilter = btn.dataset.m5Lvl;
+        mState.m5Idx = 0;
+        mState.m5HintLevel = 0;
+        mState.m5TypedVal = "";
+        renderMode5SentenceWrite(stage);
+      };
+    });
+
     document.getElementById("m5-random-btn").onclick = jumpToRandomInCurrentMode;
+    document.getElementById("m5-toggle-vi").onclick = () => {
+      state.m5ShowVi = !state.m5ShowVi;
+      saveState();
+      renderMode5SentenceWrite(stage);
+    };
     document.getElementById("m5-check").onclick = checkM5;
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") checkM5(); });
     document.getElementById("m5-speak").onclick = () => AudioEngine.speak(item.answer);
@@ -1488,24 +1280,60 @@
       renderMode5SentenceWrite(stage);
     };
     document.getElementById("m5-prev").onclick = () => {
-      mState.m5Idx = (mState.m5Idx - 1 + pool.length) % pool.length;
+      mState.m5Idx = (safeIdx - 1 + pool.length) % pool.length;
       mState.m5HintLevel = 0;
+      mState.m5TypedVal = "";
       renderMode5SentenceWrite(stage);
     };
     document.getElementById("m5-next").onclick = () => {
-      mState.m5Idx = (mState.m5Idx + 1) % pool.length;
+      mState.m5Idx = (safeIdx + 1) % pool.length;
       mState.m5HintLevel = 0;
+      mState.m5TypedVal = "";
       renderMode5SentenceWrite(stage);
     };
 
-    document.getElementById("m5-ai-grade").onclick = async () => {
+    document.getElementById("m5-gemini-prompt").onclick = async () => {
       const box = document.getElementById("m5-ai-box");
-      const userText = input.value.trim() || "(Học viên chưa nhập câu, hãy hướng dẫn cách ghép)";
-      box.innerHTML = `<div class="ai-response-box">⏳ AI đang chấm bài theo 3 tiêu chí Grammar – Clarity – Appropriateness...</div>`;
-      const reply = await AIEngine.ask(
-        `Đề gợi ý: "${item.prompt}"\nĐáp án chuẩn tham khảo: "${item.answer}"\nCâu sinh viên viết: "${userText}"\nHãy chấm điểm trên thang 10 theo 3 tiêu chí: (1) Grammar, (2) Clarity, (3) Pedagogical Appropriateness (giáo viên dạy tiếng Anh tại trường).`
-      );
-      box.innerHTML = `<div class="ai-response-box"><strong>🤖 Nhận xét từ AI (${escapeHTML(AI_PROVIDERS[aiConfig.provider].name)}):</strong>\n\n${escapeHTML(reply)}</div>`;
+      const userText = input.value.trim();
+      if (!userText) {
+        box.innerHTML = `<div class="feedback-box warn">✍️ Hãy nhập câu yêu cầu của bạn vào ô bên trên trước khi tạo Prompt chấm điểm gửi Gemini nhé!</div>`;
+        input.focus();
+        return;
+      }
+      const promptText = buildGeminiGradingPrompt(item, userText);
+      const copied = await copyTextToClipboard(promptText);
+      box.innerHTML = `
+        <div class="gemini-prompt-box">
+          <div class="gemini-prompt-header">
+            <strong style="font-size:0.95rem;">✨ Prompt chấm điểm chi tiết cho Gemini (Thang điểm 10)</strong>
+            <span class="badge ${copied ? "badge-a1" : "badge-b2"}" id="m5-copy-status">
+              ${copied ? "✅ Đã tự động sao chép! Dán (Ctrl+V) vào Gemini" : "⚠️ Hãy bôi đen & Ctrl+C thủ công"}
+            </span>
+          </div>
+          <textarea readonly id="m5-prompt-output" class="gemini-prompt-textarea">${escapeHTML(promptText)}</textarea>
+          <div class="gemini-prompt-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="m5-copy-prompt">📋 Sao chép lại Prompt</button>
+            <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ai">✨ Mở Gemini ↗</a>
+          </div>
+        </div>
+      `;
+      const ta = document.getElementById("m5-prompt-output");
+      if (!copied && ta) {
+        ta.focus();
+        ta.select();
+      }
+      document.getElementById("m5-copy-prompt").onclick = async () => {
+        const ok = await copyTextToClipboard(promptText);
+        const badge = document.getElementById("m5-copy-status");
+        if (badge) {
+          badge.className = `badge ${ok ? "badge-a1" : "badge-b2"}`;
+          badge.textContent = ok ? "✅ Đã sao chép lại vào clipboard!" : "⚠️ Bôi đen & nhấn Ctrl+C để chép";
+        }
+        if (!ok && ta) {
+          ta.focus();
+          ta.select();
+        }
+      };
     };
   }
 
@@ -1830,14 +1658,19 @@
   }
 
   // ========================================================================
-  // MODE 8: Cấu trúc Ngữ pháp, 16 Câu mẫu & Trọn bộ Đề 47 câu A1–B2
+  // MODE 8: Cấu trúc Ngữ pháp, 16 Câu mẫu & Trọn bộ Đề 67 câu A1–B2
   // ========================================================================
   function renderMode8GrammarAndWorkbook(stage) {
+    const totalWb =
+      DATA.exercises.type1.length +
+      DATA.exercises.type2.length +
+      DATA.exercises.type3.length +
+      DATA.exercises.type4.length;
     stage.innerHTML = `
       <div class="tabs-bar">
         <button class="btn btn-sm ${mState.m8Tab === "formulas" ? "btn-primary" : "btn-secondary"}" data-m8-t="formulas">1. 4 Công thức &amp; Mảnh ghép xanh</button>
         <button class="btn btn-sm ${mState.m8Tab === "samples16" ? "btn-primary" : "btn-secondary"}" data-m8-t="samples16">2. 16 Câu mẫu &amp; Giải đáp Câu 11/14</button>
-        <button class="btn btn-sm ${mState.m8Tab === "workbook" ? "btn-primary" : "btn-secondary"}" data-m8-t="workbook">3. Bộ đề 47 câu A1–B2 (Dạng 1–4)</button>
+        <button class="btn btn-sm ${mState.m8Tab === "workbook" ? "btn-primary" : "btn-secondary"}" data-m8-t="workbook">3. Bộ đề ${totalWb} câu A1–B2 (Dạng 1–4)</button>
       </div>
       <div id="m8-body"></div>
     `;
@@ -1943,7 +1776,7 @@
     } else {
       body.innerHTML = `
         <div class="tabs-bar">
-          <button class="btn btn-sm ${mState.m8WbType === "type1" ? "btn-primary" : "btn-secondary"}" data-wb-t="type1">Dạng 1A &amp; 1B (21 câu)</button>
+          <button class="btn btn-sm ${mState.m8WbType === "type1" ? "btn-primary" : "btn-secondary"}" data-wb-t="type1">Dạng 1A–1C: Dựng câu (${DATA.exercises.type1.length} câu)</button>
           <button class="btn btn-sm ${mState.m8WbType === "type2" ? "btn-primary" : "btn-secondary"}" data-wb-t="type2">Dạng 2: Điền từ (12 câu)</button>
           <button class="btn btn-sm ${mState.m8WbType === "type3" ? "btn-primary" : "btn-secondary"}" data-wb-t="type3">Dạng 3: Sửa lỗi (8 câu)</button>
           <button class="btn btn-sm ${mState.m8WbType === "type4" ? "btn-primary" : "btn-secondary"}" data-wb-t="type4">Dạng 4: Viết lại (6 câu)</button>
@@ -2111,7 +1944,7 @@
   }
 
   // ========================================================================
-  // MODE 9: AI Tutor
+  // MODE 9: Trợ lý Sư phạm Nội bộ (Offline) & Tạo Prompt sang Gemini
   // ========================================================================
   function renderMode9AITutor(stage) {
     const hardWords = getAllVocabItems().filter((v) => state.srsRatings[v.id] === "hard");
@@ -2122,12 +1955,12 @@
     stage.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
         <div>
-          <strong>Chế độ AI hiện tại:</strong>
+          <strong>Chế độ hoạt động:</strong>
           <span style="color:var(--accent-emerald); font-weight:800;">
-            ● ${escapeHTML(AI_PROVIDERS[aiConfig.provider].name)} (${escapeHTML(aiConfig.model)})
+            ● Trợ lý Sư phạm Nội bộ (Offline 100% — Không cần API Key)
           </span>
         </div>
-        <button class="btn btn-sm btn-ai" id="m9-open-cfg">⚙️ Đổi Provider / API Key</button>
+        <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ai">✨ Mở Gemini ↗</a>
       </div>
 
       <div class="grid-3" style="margin-bottom:16px;">
@@ -2146,25 +1979,23 @@
       </div>
 
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <input type="text" id="m9-custom-q" class="answer-input" style="flex:1;" placeholder="Hỏi giảng viên AI bất kỳ câu hỏi nào (VD: Khi nào dùng Would you mind vs Could you please?)" />
-        <button class="btn btn-ai" id="m9-send">🚀 Hỏi AI Tutor</button>
+        <input type="text" id="m9-custom-q" class="answer-input" style="flex:1;" placeholder="Đặt câu hỏi ngữ pháp (VD: Khi nào dùng Would you mind vs Could you please?)" />
+        <button class="btn btn-primary" id="m9-send">💡 Giải đáp nhanh</button>
+        <button class="btn btn-ai" id="m9-copy-gemini">📋 Copy Prompt sang Gemini</button>
       </div>
+      <div id="m9-prompt-notice"></div>
 
       <div id="m9-output">
         ${
           mState.m9History.length
-            ? mState.m9History.map((h) => `<div class="ai-response-box"><strong>Bạn hỏi:</strong> ${escapeHTML(h.q)}\n\n<strong>🤖 AI trả lời:</strong>\n${escapeHTML(h.a)}</div>`).join("")
-            : `<div class="feedback-box warn">💡 Bấm bất kỳ nút nào ở trên hoặc đặt câu hỏi — hoạt động ngay cả khi chưa nhập API Key!</div>`
+            ? mState.m9History.map((h) => `<div class="ai-response-box"><strong>Bạn hỏi:</strong> ${escapeHTML(h.q)}\n\n<strong>👩‍🏫 Trợ lý Sư phạm trả lời:</strong>\n${escapeHTML(h.a)}</div>`).join("")
+            : `<div class="feedback-box warn">💡 Bấm bất kỳ nút nào ở trên để tra cứu tức thì (offline), hoặc bấm <strong>"📋 Copy Prompt sang Gemini"</strong> để hỏi chuyên sâu trên Gemini!</div>`
         }
       </div>
     `;
 
-    document.getElementById("m9-open-cfg").onclick = openAIModal;
-
-    async function runM9Prompt(userPrompt) {
-      const out = document.getElementById("m9-output");
-      out.innerHTML = `<div class="ai-response-box">⏳ Đang xử lý cùng ${escapeHTML(AI_PROVIDERS[aiConfig.provider].name)} (${escapeHTML(aiConfig.model)})...</div>`;
-      const reply = await AIEngine.ask(userPrompt);
+    function runM9Prompt(userPrompt) {
+      const reply = LocalPedagogicalAI.answer(userPrompt);
       mState.m9History.unshift({ q: userPrompt, a: reply });
       if (mState.m9History.length > 5) mState.m9History.pop();
       renderMode9AITutor(stage);
@@ -2189,6 +2020,26 @@
         if (q) runM9Prompt(q);
       }
     });
+    document.getElementById("m9-copy-gemini").onclick = async () => {
+      const notice = document.getElementById("m9-prompt-notice");
+      const q = document.getElementById("m9-custom-q").value.trim();
+      if (!q) {
+        notice.innerHTML = `<div class="feedback-box warn">✍️ Hãy nhập câu hỏi ngữ pháp vào ô trên trước khi copy Prompt sang Gemini nhé!</div>`;
+        document.getElementById("m9-custom-q").focus();
+        return;
+      }
+      const promptText = buildGeminiQAPrompt(q);
+      const copied = await copyTextToClipboard(promptText);
+      notice.innerHTML = `
+        <div class="gemini-prompt-box">
+          <div class="gemini-prompt-header">
+            <strong>✨ Prompt hỏi đáp ngữ pháp cho Gemini</strong>
+            <span class="badge ${copied ? "badge-a1" : "badge-b2"}">${copied ? "✅ Đã copy! Dán (Ctrl+V) vào Gemini" : "⚠️ Bôi đen & Ctrl+C thủ công"}</span>
+          </div>
+          <textarea readonly class="gemini-prompt-textarea" style="min-height:150px;">${escapeHTML(promptText)}</textarea>
+        </div>
+      `;
+    };
   }
 
   // ========================================================================
@@ -2244,14 +2095,13 @@
       mState.m10Transcript = "";
       renderMode10SpeakingRoleplay(stage);
     };
-    document.getElementById("m10-ai-role").onclick = async () => {
+    document.getElementById("m10-ai-role").onclick = () => {
       const fb = document.getElementById("m10-fb");
       const teacherLine = mState.m10Transcript || item.target;
-      fb.innerHTML = `<div class="ai-response-box">⏳ Học sinh AI đang phản hồi lại lời yêu cầu của giáo viên...</div>`;
-      const reply = await AIEngine.ask(
+      const reply = LocalPedagogicalAI.answer(
         `Giáo viên vừa nói trong lớp học: "${teacherLine}" (Tình huống: ${item.situation}). Hãy đóng vai một học sinh ngoan phản hồi ngắn bằng tiếng Anh (1-2 câu), sau đó chuyển vai cố vấn sư phạm góp ý 1 câu ngắn bằng tiếng Việt xem lời yêu cầu của giáo viên đã đủ lịch sự và rõ ràng chưa.`
       );
-      fb.innerHTML = `<div class="ai-response-box"><strong>🎭 Phản hồi từ Lớp học AI:</strong>\n\n${escapeHTML(reply)}</div>`;
+      fb.innerHTML = `<div class="ai-response-box"><strong>🎭 Phản hồi từ Lớp học giả lập:</strong>\n\n${escapeHTML(reply)}</div>`;
     };
 
     document.getElementById("m10-mic").onclick = () => {
@@ -2442,7 +2292,7 @@
                   <button class="srs-btn easy ${r === "easy" ? "active" : ""}" data-m12-srs="${v.id}" data-val="easy">Thuộc</button>
                   <button class="srs-btn medium ${r === "medium" ? "active" : ""}" data-m12-srs="${v.id}" data-val="medium">Đang nhớ</button>
                   <button class="srs-btn hard ${r === "hard" ? "active" : ""}" data-m12-srs="${v.id}" data-val="hard">Quên</button>
-                  <button class="btn btn-sm btn-ai" style="padding:5px 8px; font-size:0.72rem;" data-m12-ai="${escapeHTML(v.term)}">✨ AI</button>
+                  <button class="btn btn-sm btn-ai" style="padding:5px 8px; font-size:0.72rem;" data-m12-ai="${escapeHTML(v.term)}">✨ Phân tích</button>
                 </div>
               </div>
             </div>`;
@@ -2469,41 +2319,19 @@
       };
     });
     stage.querySelectorAll("[data-m12-ai]").forEach((b) => {
-      b.onclick = async () => {
+      b.onclick = () => {
         const box = document.getElementById("m12-ai-result");
-        box.innerHTML = `<div class="ai-response-box" style="margin-bottom:14px;">⏳ AI đang phân tích cụm từ "${escapeHTML(b.dataset.m12Ai)}"...</div>`;
-        const reply = await AIEngine.ask(
+        const reply = LocalPedagogicalAI.answer(
           `Phân tích nhanh cụm từ "${b.dataset.m12Ai}" trong ngữ cảnh giáo viên tiếng Anh sử dụng câu yêu cầu trên lớp học: (1) Cấu trúc ngữ pháp đi kèm, (2) 2 ví dụ câu yêu cầu mức B1–B2, (3) 1 lỗi sai sinh viên hay mắc.`
         );
-        box.innerHTML = `<div class="ai-response-box" style="margin-bottom:14px;"><strong>✨ Phân tích AI cho "${escapeHTML(b.dataset.m12Ai)}":</strong>\n\n${escapeHTML(reply)}</div>`;
+        box.innerHTML = `<div class="ai-response-box" style="margin-bottom:14px;"><strong>✨ Phân tích nhanh "${escapeHTML(b.dataset.m12Ai)}":</strong>\n\n${escapeHTML(reply)}</div>`;
       };
     });
   }
 
   // ========================================================================
-  // 7. AI Modal Controls & Reference Grid
+  // 7. Reference Grid
   // ========================================================================
-  function syncAIModalFields(prov) {
-    const group = document.getElementById("ai-apikey-group");
-    if (group) group.style.display = prov === "builtin" ? "none" : "block";
-    document.getElementById("ai-provider-hint").textContent = AI_PROVIDERS[prov].hint;
-    document.getElementById("ai-discovered-wrap").style.display = "none";
-  }
-
-  function openAIModal() {
-    const modal = document.getElementById("ai-modal");
-    if (!modal) return;
-    document.getElementById("ai-provider").value = aiConfig.provider;
-    document.getElementById("ai-model").value = aiConfig.model;
-    document.getElementById("ai-apikey").value = aiConfig.apiKey;
-    syncAIModalFields(aiConfig.provider);
-    document.getElementById("ai-modal-status").innerHTML = "";
-    modal.classList.add("open");
-  }
-
-  function closeAIModal() {
-    document.getElementById("ai-modal")?.classList.remove("open");
-  }
 
   function renderReferences() {
     const grid = document.getElementById("references-grid");
@@ -2590,99 +2418,6 @@
       document.getElementById("workspace-shell")?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
-    // AI Modal bindings with Key Prefix Auto-Detection + Live Model Discovery
-    document.getElementById("open-ai-modal-btn")?.addEventListener("click", openAIModal);
-    document.getElementById("close-ai-modal-btn")?.addEventListener("click", closeAIModal);
-    document.getElementById("ai-modal")?.addEventListener("click", (e) => {
-      if (e.target.id === "ai-modal") closeAIModal();
-    });
-
-    document.getElementById("ai-provider")?.addEventListener("change", (e) => {
-      const prov = e.target.value;
-      document.getElementById("ai-model").value = AI_PROVIDERS[prov].defaultModel;
-      syncAIModalFields(prov);
-    });
-
-    document.getElementById("ai-apikey")?.addEventListener("input", (e) => {
-      const detected = detectProviderFromKey(e.target.value);
-      const st = document.getElementById("ai-modal-status");
-      if (detected) {
-        document.getElementById("ai-provider").value = detected;
-        document.getElementById("ai-model").value = AI_PROVIDERS[detected].defaultModel;
-        syncAIModalFields(detected);
-        st.innerHTML = `<div class="feedback-box warn">🔍 Tự nhận diện đây là Key của <strong>${escapeHTML(AI_PROVIDERS[detected].name)}</strong>!</div>`;
-      }
-    });
-
-    document.getElementById("ai-discover-btn")?.addEventListener("click", async () => {
-      const prov = document.getElementById("ai-provider").value;
-      const key = document.getElementById("ai-apikey").value.trim();
-      const st = document.getElementById("ai-modal-status");
-      const wrap = document.getElementById("ai-discovered-wrap");
-      const sel = document.getElementById("ai-discovered-select");
-      st.innerHTML = `<div class="feedback-box warn">⏳ Đang hỏi danh sách model khả dụng từ ${escapeHTML(AI_PROVIDERS[prov].name)}...</div>`;
-      try {
-        const models = await AIEngine.discoverModels(prov, key);
-        sel.innerHTML = models.map((m) => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join("");
-        wrap.style.display = "block";
-        document.getElementById("ai-model").value = models[0];
-        st.innerHTML = `<div class="feedback-box success">✅ Tìm thấy <strong>${models.length}</strong> model khả dụng! Đã tự chọn <strong>${escapeHTML(models[0])}</strong>.</div>`;
-      } catch (err) {
-        st.innerHTML = `<div class="feedback-box error">❌ Không dò được model: ${escapeHTML(err.message)}</div>`;
-      }
-    });
-
-    document.getElementById("ai-discovered-select")?.addEventListener("change", (e) => {
-      document.getElementById("ai-model").value = e.target.value;
-    });
-
-    document.getElementById("ai-save-btn")?.addEventListener("click", () => {
-      saveAIConfig({
-        provider: document.getElementById("ai-provider").value,
-        model: document.getElementById("ai-model").value.trim(),
-        apiKey: document.getElementById("ai-apikey").value.trim()
-      });
-      document.getElementById("ai-modal-status").innerHTML = `<div class="feedback-box success">✅ Đã lưu cấu hình AI!</div>`;
-      if (activeMode === "m9") renderActiveMode();
-    });
-
-    document.getElementById("ai-clear-btn")?.addEventListener("click", () => {
-      saveAIConfig({ provider: "builtin", model: AI_PROVIDERS.builtin.defaultModel, apiKey: "" });
-      document.getElementById("ai-provider").value = "builtin";
-      document.getElementById("ai-model").value = AI_PROVIDERS.builtin.defaultModel;
-      document.getElementById("ai-apikey").value = "";
-      syncAIModalFields("builtin");
-      document.getElementById("ai-modal-status").innerHTML = `<div class="feedback-box success">⚡ Đã chuyển sang AI Sư Phạm Nội Bộ (Miễn phí 100%, Không cần Key)!</div>`;
-      if (activeMode === "m9") renderActiveMode();
-    });
-
-    document.getElementById("ai-test-btn")?.addEventListener("click", async () => {
-      const prov = document.getElementById("ai-provider").value;
-      const model = document.getElementById("ai-model").value.trim();
-      const key = document.getElementById("ai-apikey").value.trim();
-      saveAIConfig({ provider: prov, model, apiKey: key });
-      const st = document.getElementById("ai-modal-status");
-
-      if (prov === "builtin") {
-        st.innerHTML = `<div class="feedback-box success">⚡ <strong>AI Sư Phạm Nội Bộ đang hoạt động sẵn sàng!</strong> Không cần API Key hay mạng ngoài.</div>`;
-        return;
-      }
-
-      st.innerHTML = `<div class="feedback-box warn">⏳ Đang thử kết nối tới ${escapeHTML(AI_PROVIDERS[prov].name)} (tự động đổi model nếu model cũ ngừng hỗ trợ)...</div>`;
-      try {
-        const res = await AIEngine.askStrictExternal(
-          "Trả lời đúng 1 câu chào ngắn bằng tiếng Việt xác nhận kết nối thành công với DLU RequestMaster.",
-          "Bạn là trợ lý tiếng Anh."
-        );
-        // Update visible fields in case auto-discovery upgraded the model or provider
-        document.getElementById("ai-provider").value = aiConfig.provider;
-        document.getElementById("ai-model").value = aiConfig.model;
-        st.innerHTML = `<div class="feedback-box success">🎉 <strong>Kết nối thành công với model ${escapeHTML(aiConfig.model)}!</strong><br/>${escapeHTML(res)}</div>`;
-      } catch (err) {
-        st.innerHTML = `<div class="feedback-box error">❌ Kết nối thất bại: ${escapeHTML(err.message)}<br/><span style="font-size:0.8rem;">💡 Mẹo: Bạn vẫn có thể bấm nút <strong>"🗑️ Dùng AI Nội Bộ (0đ)"</strong> hoặc bấm <strong>"🔍 Dò Model từ Key"</strong> để chọn model khác!</span></div>`;
-      }
-    });
-
     // Global delegated speak button
     document.body.addEventListener("click", (e) => {
       const sp = e.target.closest(".speak-btn");
@@ -2716,7 +2451,6 @@
     applyTheme();
     applyXray();
     if (state.shuffleOrder) rebuildShuffledOrder();
-    updateAIStatusUI();
     updateGlobalStatsUI();
     renderReferences();
     switchMode("m1");

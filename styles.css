@@ -212,43 +212,6 @@ code,
   background: #d1fae5;
 }
 
-.ai-status-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(168, 85, 247, 0.4);
-  background: rgba(168, 85, 247, 0.14);
-  color: #e9d5ff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  font-family: inherit;
-  transition: var(--transition);
-}
-
-[data-theme="light"] .ai-status-btn {
-  color: #6b21a8;
-  background: #f3e8ff;
-}
-
-.ai-status-btn.connected {
-  border-color: rgba(16, 185, 129, 0.5);
-  background: rgba(16, 185, 129, 0.16);
-  color: #6ee7b7;
-}
-
-[data-theme="light"] .ai-status-btn.connected {
-  color: #065f46;
-  background: #d1fae5;
-}
-
-.ai-status-btn:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.1);
-}
-
 .voice-select,
 .dataset-select {
   background: var(--bg-card);
@@ -979,45 +942,50 @@ code,
 }
 
 /* ==========================================================================
-   AI API Key Configuration Modal
+   Gemini Grading Prompt Box (Mode 5 & Mode 9)
    ========================================================================== */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(6px);
-  z-index: 999;
-  display: none;
-  place-items: center;
-  padding: 20px;
+.gemini-prompt-box {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, rgba(99, 102, 241, 0.12), rgba(236, 72, 153, 0.08));
+  border: 1px solid rgba(168, 85, 247, 0.4);
 }
 
-.modal-overlay.open {
-  display: grid;
+.gemini-prompt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
-.modal-card {
+.gemini-prompt-textarea {
   width: 100%;
-  max-width: 580px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-xl);
-  padding: 26px;
-  box-shadow: var(--shadow-card);
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-.form-group {
-  margin-bottom: 14px;
-}
-
-.form-group label {
-  display: block;
+  min-height: 220px;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-main);
+  padding: 12px 14px;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.82rem;
-  font-weight: 700;
-  margin-bottom: 6px;
-  color: var(--text-secondary);
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.gemini-prompt-textarea:focus {
+  outline: none;
+  border-color: var(--accent-purple);
+}
+
+.gemini-prompt-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
 }
 
 .footer {

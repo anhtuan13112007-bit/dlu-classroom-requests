@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DLU RequestMaster | 12 Chế Độ Luyện Câu Yêu Cầu &amp; AI Tutor</title>
+  <title>DLU RequestMaster | 12 Chế Độ Luyện Câu Yêu Cầu Tiếng Anh</title>
   <meta
     name="description"
-    content="Nền tảng học tập 12 chế độ kết hợp AI Tutor (Gemini 2.5, Groq, Mistral, DeepSeek) dành cho sinh viên Sư phạm Tiếng Anh - Đại học Đà Lạt."
+    content="Nền tảng học tập 12 chế độ không cần API Key kèm tạo Prompt chấm điểm chi tiết cho Gemini, dành cho sinh viên Sư phạm Tiếng Anh - Đại học Đà Lạt."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -48,10 +48,6 @@
           <span>🔥 <strong id="nav-streak">0</strong></span>
         </div>
 
-        <button id="open-ai-modal-btn" class="ai-status-btn" title="Cấu hình API Key AI miễn phí">
-          🤖 <span id="ai-status-label">Cài AI Free Key</span>
-        </button>
-
         <select id="voice-speed" class="voice-select" title="Tốc độ phát âm Oxford UK">
           <option value="1">🇬🇧 1.0x</option>
           <option value="0.78">🐢 0.78x</option>
@@ -72,7 +68,7 @@
         <div class="hero-progress-wrap">
           <div class="hero-progress-top">
             <span>
-              Tiến độ thuộc <strong>40 từ/cụm IPA</strong> &amp; <strong>47 bài tập A1–B2</strong>
+              Tiến độ thuộc <strong>40 từ/cụm IPA</strong> &amp; <strong>67 bài tập A1–B2</strong>
             </span>
             <span id="mastery-percent" style="color: var(--accent-orange);">0%</span>
           </div>
@@ -145,9 +141,9 @@
           <span class="mode-cat cat-write">VIẾT CÂU</span>
           <strong class="mode-card-title">Viết câu yêu cầu</strong>
           <ul class="mode-card-list">
-            <li>Dựng câu từ gợi ý (16 mẫu + 21 bài A1–B2)</li>
-            <li>Hiện dần từng từ gợi ý xanh dương</li>
-            <li>Chấm 3 tiêu chí + AI góp ý chi tiết</li>
+            <li>Dựng câu từ gợi ý (16 mẫu + 41 bài A1–B2)</li>
+            <li>Lọc cấp độ A1–B2 &amp; hiện dần từng từ gợi ý</li>
+            <li>Chấm 3 tiêu chí + Tạo Prompt chấm điểm Gemini</li>
           </ul>
         </button>
 
@@ -173,21 +169,21 @@
 
         <button class="mode-card" data-mode="m8">
           <span class="mode-cat cat-grammar">CẤU TRÚC</span>
-          <strong class="mode-card-title">Ngữ pháp &amp; Đề 47 câu</strong>
+          <strong class="mode-card-title">Ngữ pháp &amp; Đề 67 câu</strong>
           <ul class="mode-card-list">
             <li>4 công thức + vị trí "Please" &amp; mẹo "?"</li>
             <li>16 câu mẫu + Giải đáp Câu 11, 14 &amp; 3 lỗi</li>
-            <li>Trọn bộ 47 bài tập A1–B2 có giải thích</li>
+            <li>Trọn bộ 67 bài tập A1–B2 có giải thích</li>
           </ul>
         </button>
 
         <button class="mode-card" data-mode="m9">
-          <span class="mode-cat cat-ai">AI TUTOR</span>
-          <strong class="mode-card-title">Trợ lý AI Free Key</strong>
+          <span class="mode-cat cat-ai">TRỢ LÝ</span>
+          <strong class="mode-card-title">Trợ lý Nội bộ &amp; Prompt</strong>
           <ul class="mode-card-list">
-            <li>Gemini 2.5 • Groq • Mistral • DeepSeek</li>
+            <li>Hoạt động 100% offline, không cần API Key</li>
             <li>Tạo mẹo nhớ &amp; sinh đề từ hộp Quên</li>
-            <li>Hỏi đáp ngữ pháp sư phạm 24/7</li>
+            <li>Hỏi đáp ngữ pháp + Copy Prompt sang Gemini</li>
           </ul>
         </button>
 
@@ -197,7 +193,7 @@
           <ul class="mode-card-list">
             <li>Nói câu yêu cầu qua Micro</li>
             <li>So khớp từ khóa sư phạm &amp; phát âm UK</li>
-            <li>AI đóng vai học sinh phản hồi lớp học</li>
+            <li>Đóng vai học sinh phản hồi tình huống lớp học</li>
           </ul>
         </button>
 
@@ -217,7 +213,7 @@
           <ul class="mode-card-list">
             <li>40 mục có IPA Oxford UK chuẩn</li>
             <li>Tìm kiếm, lọc từ cốt lõi / Phrasal / Giới từ</li>
-            <li>Xem hộp Leitner &amp; phân tích bằng AI</li>
+            <li>Xem hộp Leitner &amp; phân tích nhanh cụm từ</li>
           </ul>
         </button>
       </section>
@@ -273,64 +269,10 @@
         <strong>DLU RequestMaster</strong> • Sinh viên <strong>Sư phạm Tiếng Anh — Đại học Đà Lạt</strong>.
       </p>
       <p style="margin-top: 4px; font-size: 0.78rem;">
-        API Key AI được lưu cục bộ trên trình duyệt của bạn (<code>localStorage</code>) và chỉ gửi trực tiếp tới nhà cung cấp AI bạn chọn.
+        Tiến độ học tập &amp; Hộp Leitner được lưu cục bộ trên trình duyệt (<code>localStorage</code>) — Hoạt động trực tiếp, không cần API Key.
       </p>
     </div>
   </footer>
-
-  <!-- Multi-Provider Free AI Configuration Modal -->
-  <div class="modal-overlay" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
-    <div class="modal-card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-        <h3 id="ai-modal-title" style="font-size: 1.15rem; font-weight: 800;">
-          🤖 Cấu hình AI Tutor bằng API Key miễn phí
-        </h3>
-        <button id="close-ai-modal-btn" class="icon-btn" aria-label="Đóng">✕</button>
-      </div>
-
-      <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 16px;">
-        Hỗ trợ <strong>AI Sư Phạm Nội Bộ (Không cần Key)</strong> hoặc kết nối API Key miễn phí
-        (<strong>Gemini 3.8, Groq, Mistral, DeepSeek, OpenRouter</strong>) với cơ chế tự động dò model khả dụng.
-      </p>
-
-      <div class="form-group">
-        <label for="ai-provider">1. Nhà cung cấp AI (Ưu tiên Free &amp; Không cần Key)</label>
-        <select id="ai-provider" class="answer-input">
-          <option value="builtin">⚡ AI Sư Phạm Nội Bộ (Miễn phí 100%, Không cần API Key)</option>
-          <option value="gemini">Google Gemini (Free tại aistudio.google.com)</option>
-          <option value="groq">Groq Cloud (Free siêu tốc tại console.groq.com)</option>
-          <option value="mistral">Mistral AI (Free tại console.mistral.ai)</option>
-          <option value="deepseek">DeepSeek API (platform.deepseek.com)</option>
-          <option value="openrouter">OpenRouter (Nhiều model :free tại openrouter.ai)</option>
-        </select>
-      </div>
-
-      <div class="form-group" id="ai-apikey-group">
-        <label for="ai-apikey">2. Dán API Key của bạn (Tự nhận diện AIza... / gsk_... / sk-or-...)</label>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <input type="password" id="ai-apikey" class="answer-input mono" style="flex: 1;" placeholder="AIza... (Gemini) hoặc gsk_... (Groq)..." />
-          <button type="button" id="ai-discover-btn" class="btn btn-sm btn-secondary">🔍 Dò Model từ Key</button>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="ai-model">3. Model AI (Tự động cập nhật khi dò hoặc khi model cũ ngừng hỗ trợ)</label>
-        <input type="text" id="ai-model" class="answer-input mono" style="font-size: 0.86rem;" />
-        <div id="ai-discovered-wrap" style="display: none; margin-top: 8px;">
-          <select id="ai-discovered-select" class="answer-input" style="font-size: 0.84rem;"></select>
-        </div>
-        <div id="ai-provider-hint" style="font-size: 0.76rem; color: var(--accent-orange); margin-top: 5px;"></div>
-      </div>
-
-      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
-        <button id="ai-save-btn" class="btn btn-primary">💾 Lưu cấu hình</button>
-        <button id="ai-test-btn" class="btn btn-ai">🧪 Kiểm tra kết nối AI</button>
-        <button id="ai-clear-btn" class="btn btn-secondary" style="margin-left: auto;">🗑️ Dùng AI Nội Bộ (0đ)</button>
-      </div>
-
-      <div id="ai-modal-status"></div>
-    </div>
-  </div>
 
   <script src="data.js"></script>
   <script src="app.js"></script>

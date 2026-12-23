@@ -482,6 +482,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Please sit down.", "Sit down, please."],
         blueTokens: ["Please"],
         isQuestion: false,
+        vi: "Vui lòng ngồi xuống.",
         explanation: "Mệnh lệnh đơn giản mức A1 với 'Please' ở đầu câu (hoặc cuối câu)."
       },
       {
@@ -494,6 +495,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Please don't talk in class.", "Please do not talk in class.", "Don't talk in class, please."],
         blueTokens: ["Please", "don’t", "in"],
         isQuestion: false,
+        vi: "Xin vui lòng không nói chuyện trong lớp.",
         explanation: "Câu phủ định dùng 'Please don't + V(nguyên mẫu)' và cụm giới từ 'in class'."
       },
       {
@@ -506,6 +508,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Please underline the new words in the text.", "Underline the new words in the text, please."],
         blueTokens: ["Please", "the", "in the"],
         isQuestion: false,
+        vi: "Vui lòng gạch chân các từ mới trong bài đọc.",
         explanation: "Thêm mạo từ 'the' trước 'new words' và 'text' vì cả lớp đều biết đoạn văn nào."
       },
       {
@@ -518,6 +521,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Please check your answers with a partner.", "Check your answers with a partner, please."],
         blueTokens: ["Please", "your", "with a"],
         isQuestion: false,
+        vi: "Vui lòng kiểm tra đáp án của em cùng một bạn.",
         explanation: "Dùng tính từ sở hữu 'your' (bài làm của học sinh) và cụm giới từ 'with a partner'."
       },
       {
@@ -530,6 +534,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Could you repeat after me a bit louder, please?", "Could you please repeat after me a bit louder?", "Would you please repeat after me a bit louder?"],
         blueTokens: ["Could you", "a bit", "please"],
         isQuestion: true,
+        vi: "Các em có thể lặp lại theo cô/thầy to hơn một chút được không?",
         explanation: "Đề bài có dấu '?' nên bắt buộc dùng nghi vấn lịch sự (Could you...)."
       },
       {
@@ -542,6 +547,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Could you please turn off the lights before you leave?", "Could you turn off the lights before you leave, please?", "Could you please turn off the lights before leaving?"],
         blueTokens: ["Could you please", "the", "you"],
         isQuestion: true,
+        vi: "Các em có thể tắt đèn trước khi rời lớp được không?",
         explanation: "Có '?' -> Nghi vấn lịch sự + 'the lights' + mệnh đề thời gian 'before you leave'."
       },
       {
@@ -554,6 +560,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Please write a short paragraph to describe your hobby."],
         blueTokens: ["Please", "a", "to", "your"],
         isQuestion: false,
+        vi: "Vui lòng viết một đoạn văn ngắn để mô tả sở thích của em.",
         explanation: "Dùng 'a' trước 'short paragraph' (một đoạn văn), 'to describe' chỉ mục đích và 'your hobby'."
       },
       {
@@ -566,6 +573,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Please don't forget to put your name at the top of the worksheet.", "Please do not forget to put your name at the top of the worksheet."],
         blueTokens: ["Please", "don’t", "to", "your", "at the", "of the"],
         isQuestion: false,
+        vi: "Xin đừng quên ghi tên của em ở đầu phiếu bài tập.",
         explanation: "Phủ định 'Please don't forget to V' kết hợp cụm vị trí chuẩn 'at the top of the worksheet'."
       },
       {
@@ -578,6 +586,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Could you please pay attention to the pronunciation of this word?", "Could you pay attention to the pronunciation of this word, please?", "Could you please pay attention to the pronunciation of the word?"],
         blueTokens: ["Could you please", "to", "the", "of this"],
         isQuestion: true,
+        vi: "Các em có thể chú ý đến cách phát âm của từ này được không?",
         explanation: "Có '?' -> Nghi vấn lịch sự; cụm cố định 'pay attention to' + 'the pronunciation of this word'."
       },
 
@@ -592,6 +601,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Please go over your grammar notes before the quiz."],
         blueTokens: ["Please", "your", "the"],
         isQuestion: false,
+        vi: "Vui lòng ôn lại ghi chú ngữ pháp trước bài kiểm tra ngắn.",
         explanation: "Phrasal verb 'go over' (ôn lại/xem lại) + 'your grammar notes' + 'before the quiz'."
       },
       {
@@ -604,6 +614,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Please jot down the key ideas while you listen to the lecture.", "Please jot down the key ideas while listening to the lecture."],
         blueTokens: ["Please", "the", "you", "to the"],
         isQuestion: false,
+        vi: "Vui lòng ghi chú nhanh các ý chính trong khi nghe bài giảng.",
         explanation: "Phrasal verb 'jot down' (ghi chú nhanh) + 'listen to the lecture'."
       },
       {
@@ -616,6 +627,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Could you please pass out these handouts to your classmates?", "Could you please pass out the handouts to your classmates?", "Could you pass out these handouts to your classmates, please?"],
         blueTokens: ["Could you please", "these", "to your"],
         isQuestion: true,
+        vi: "Em có thể phát những tài liệu này cho các bạn cùng lớp được không?",
         explanation: "Có '?' -> Nghi vấn lịch sự + phrasal verb 'pass out ... to your classmates'."
       },
       {
@@ -628,6 +640,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Please cross out the wrong word and write the correct one above it."],
         blueTokens: ["Please", "the", "and", "the", "it"],
         isQuestion: false,
+        vi: "Vui lòng gạch bỏ từ sai và viết từ đúng lên phía trên nó.",
         explanation: "Nối hai mệnh lệnh bằng 'and', dùng 'cross out' (gạch bỏ) và đại từ thay thế 'above it'."
       },
       {
@@ -640,6 +653,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Please catch up on your missed lessons by the end of the week.", "Please catch up on the missed lessons by the end of the week."],
         blueTokens: ["Please", "on", "your", "by the", "of the"],
         isQuestion: false,
+        vi: "Vui lòng học bù các bài đã bỏ lỡ trước cuối tuần.",
         explanation: "Phrasal verb 3 từ 'catch up on' (học bù/theo kịp) + cụm hạn chót 'by the end of the week'."
       },
       {
@@ -652,6 +666,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Please try to figure out the meaning of the idiom from the context.", "Please figure out the meaning of the idiom from the context."],
         blueTokens: ["Please", "try to", "the", "of the", "from the"],
         isQuestion: false,
+        vi: "Vui lòng cố gắng đoán nghĩa của thành ngữ từ ngữ cảnh.",
         explanation: "Cụm 'figure out the meaning of ... from the context' (đoán nghĩa từ ngữ cảnh)."
       },
       {
@@ -664,6 +679,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Would you mind explaining the reason for your choice?", "Do you mind explaining the reason for your choice?"],
         blueTokens: ["Would you", "explaining", "the", "for your"],
         isQuestion: true,
+        vi: "Em có phiền giải thích lý do cho lựa chọn của mình không?",
         explanation: "Cấu trúc trang trọng B2: Would you mind + V-ing + O? Và danh từ 'reason for'."
       },
       {
@@ -676,6 +692,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Please compare your findings with your group and present them to the class."],
         blueTokens: ["Please", "your", "with your", "and", "them to the"],
         isQuestion: false,
+        vi: "Vui lòng so sánh kết quả của em với nhóm và trình bày trước lớp.",
         explanation: "Cấu trúc song song: compare A with B and present them to the class."
       },
       {
@@ -688,6 +705,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Please come up with a practical solution to the problem in groups of four."],
         blueTokens: ["Please", "a", "to the", "in"],
         isQuestion: false,
+        vi: "Vui lòng thảo luận theo nhóm bốn người để nghĩ ra một giải pháp thực tế cho vấn đề.",
         explanation: "Phrasal verb 'come up with' (nghĩ ra) + 'solution to the problem' + 'in groups of four'."
       },
       {
@@ -700,6 +718,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Would you mind reading out the second paragraph to the whole class?", "Do you mind reading out the second paragraph to the whole class?"],
         blueTokens: ["Would you", "reading", "the", "to the"],
         isQuestion: true,
+        vi: "Em có phiền đọc to đoạn văn thứ hai cho cả lớp cùng nghe không?",
         explanation: "Would you mind + V-ing (reading out) + 'to the whole class'."
       },
       {
@@ -712,6 +731,7 @@ window.DLU_DATA = {
         acceptedAnswers: ["Please make sure you cite your sources at the bottom of your essay.", "Please make sure you cite your sources at the bottom of the essay.", "Make sure you cite your sources at the bottom of your essay."],
         blueTokens: ["Please", "you", "your", "at the", "of your"],
         isQuestion: false,
+        vi: "Hãy đảm bảo em trích dẫn nguồn tài liệu ở cuối bài luận.",
         explanation: "Cụm nhấn mạnh 'Please make sure you + V' và vị trí 'at the bottom of'."
       },
       {
@@ -724,7 +744,361 @@ window.DLU_DATA = {
         acceptedAnswers: ["I'd appreciate it if you could turn in your final draft by Friday afternoon.", "I would appreciate it if you could turn in your final draft by Friday afternoon."],
         blueTokens: ["I’d", "it if you could", "your", "by"],
         isQuestion: false,
+        vi: "Cô/thầy sẽ rất cảm kích nếu các em có thể nộp bản thảo cuối cùng chậm nhất vào chiều thứ Sáu.",
         explanation: "Cấu trúc trang trọng B2: 'I'd appreciate it if you could + V...' + 'by + mốc thời gian'."
+      },
+
+      // Dạng 1C (Mở rộng B1–B1+): 22–41
+      {
+        id: "t1-22",
+        part: "1C",
+        num: 22,
+        level: "B1",
+        prompt: "switch off / mobile phones / before / start / test",
+        answer: "Please switch off your mobile phones before starting the test.",
+        acceptedAnswers: [
+          "Please switch off your mobile phones before starting the test.",
+          "Please switch off your mobile phones before you start the test.",
+          "Switch off your mobile phones before starting the test, please.",
+          "Switch off your mobile phones before you start the test, please."
+        ],
+        blueTokens: ["Please", "switch off", "your", "before starting", "the"],
+        isQuestion: false,
+        vi: "Vui lòng tắt điện thoại di động trước khi bắt đầu bài kiểm tra.",
+        explanation: "Phrasal verb 'switch off' (tắt thiết bị), tính từ sở hữu 'your', và 'before + V-ing' (hoặc 'before you + V')."
+      },
+      {
+        id: "t1-23",
+        part: "1C",
+        num: 23,
+        level: "B1",
+        prompt: "speak / bit / slowly / everyone / follow?",
+        answer: "Could you please speak a bit more slowly so that everyone can follow?",
+        acceptedAnswers: [
+          "Could you please speak a bit more slowly so that everyone can follow?",
+          "Could you speak a bit more slowly so that everyone can follow, please?",
+          "Could you please speak a bit more slowly so everyone can follow?",
+          "Could you speak a bit more slowly so everyone can follow, please?"
+        ],
+        blueTokens: ["Could you please", "a bit", "more", "so that", "can"],
+        isQuestion: true,
+        vi: "Em có thể nói chậm hơn một chút để mọi người có thể theo kịp được không?",
+        explanation: "Có '?' → Nghi vấn lịch sự; 'a bit more slowly' (so sánh hơn trạng từ) + mệnh đề mục đích 'so (that) everyone can follow'."
+      },
+      {
+        id: "t1-24",
+        part: "1C",
+        num: 24,
+        level: "B1",
+        prompt: "take notes / notebook / while / watch / video",
+        answer: "Please take notes in your notebook while watching the video.",
+        acceptedAnswers: [
+          "Please take notes in your notebook while watching the video.",
+          "Please take notes in your notebooks while watching the video.",
+          "Please take notes in your notebook while you watch the video.",
+          "Please take notes in your notebooks while you watch the video."
+        ],
+        blueTokens: ["Please", "in your", "while watching", "the"],
+        isQuestion: false,
+        vi: "Vui lòng ghi chú vào vở trong khi xem video.",
+        explanation: "Cụm cố định 'take notes in your notebook' + 'while + V-ing' (rút gọn mệnh đề cùng chủ ngữ) và 'the video' xác định."
+      },
+      {
+        id: "t1-25",
+        part: "1C",
+        num: 25,
+        level: "B1",
+        prompt: "swap / worksheets / partner / check / answers?",
+        answer: "Could you please swap your worksheets with a partner to check the answers?",
+        acceptedAnswers: [
+          "Could you please swap your worksheets with a partner to check the answers?",
+          "Could you swap your worksheets with a partner to check the answers, please?",
+          "Could you please swap your worksheets with your partner to check the answers?",
+          "Could you please swap your worksheets with a partner to check your answers?",
+          "Could you swap your worksheets with your partner to check your answers, please?"
+        ],
+        blueTokens: ["Could you please", "your", "with a partner", "to check", "the"],
+        isQuestion: true,
+        vi: "Các em có thể đổi phiếu bài tập cho bạn cùng bàn để kiểm tra đáp án không?",
+        explanation: "Có '?' → Nghi vấn lịch sự; cấu trúc 'swap A with B' + cụm chỉ mục đích 'to check the answers'."
+      },
+      {
+        id: "t1-26",
+        part: "1C",
+        num: 26,
+        level: "B1",
+        prompt: "not / use / dictionary / during / reading quiz",
+        answer: "Please don’t use a dictionary during the reading quiz.",
+        acceptedAnswers: [
+          "Please don't use a dictionary during the reading quiz.",
+          "Please do not use a dictionary during the reading quiz.",
+          "Please don't use your dictionary during the reading quiz.",
+          "Don't use a dictionary during the reading quiz, please."
+        ],
+        blueTokens: ["Please", "don’t", "a", "during the"],
+        isQuestion: false,
+        vi: "Vui lòng không sử dụng từ điển trong bài kiểm tra đọc.",
+        explanation: "Câu phủ định 'Please don’t + V(nguyên mẫu)', mạo từ 'a' (hoặc 'your') và cụm thời gian 'during the reading quiz'."
+      },
+      {
+        id: "t1-27",
+        part: "1C",
+        num: 27,
+        level: "B1",
+        prompt: "match / words / column A / definitions / column B",
+        answer: "Please match the words in Column A with their definitions in Column B.",
+        acceptedAnswers: [
+          "Please match the words in Column A with their definitions in Column B.",
+          "Please match the words in Column A with the definitions in Column B.",
+          "Match the words in Column A with their definitions in Column B, please.",
+          "Match the words in Column A with the definitions in Column B, please."
+        ],
+        blueTokens: ["Please", "the", "in", "with their"],
+        isQuestion: false,
+        vi: "Vui lòng nối các từ ở Cột A với định nghĩa của chúng ở Cột B.",
+        explanation: "Cấu trúc cố định 'match A with B' và giới từ 'in Column A / in Column B'."
+      },
+      {
+        id: "t1-28",
+        part: "1C",
+        num: 28,
+        level: "B1",
+        prompt: "help / collect / exercise books / end / lesson?",
+        answer: "Could you please help me collect the exercise books at the end of the lesson?",
+        acceptedAnswers: [
+          "Could you please help me collect the exercise books at the end of the lesson?",
+          "Could you help me collect the exercise books at the end of the lesson, please?",
+          "Could you please help collect the exercise books at the end of the lesson?",
+          "Could you help collect the exercise books at the end of the lesson, please?"
+        ],
+        blueTokens: ["Could you please", "me", "the", "at the end of", "the"],
+        isQuestion: true,
+        vi: "Em có thể giúp cô/thầy thu vở bài tập vào cuối tiết học được không?",
+        explanation: "Có '?' → Nghi vấn lịch sự; 'help (me) + V nguyên mẫu' + cụm thời gian cố định 'at the end of the lesson'."
+      },
+      {
+        id: "t1-29",
+        part: "1C",
+        num: 29,
+        level: "B1",
+        prompt: "answer / questions / based on / information / passage",
+        answer: "Please answer the questions based on the information in the passage.",
+        acceptedAnswers: [
+          "Please answer the questions based on the information in the passage.",
+          "Answer the questions based on the information in the passage, please."
+        ],
+        blueTokens: ["Please", "the", "based on", "in the"],
+        isQuestion: false,
+        vi: "Vui lòng trả lời các câu hỏi dựa trên thông tin trong đoạn văn.",
+        explanation: "Cụm 'based on + N' (dựa trên), mạo từ xác định 'the questions / the information / the passage'."
+      },
+      {
+        id: "t1-30",
+        part: "1C",
+        num: 30,
+        level: "B1",
+        prompt: "read / dialogue / aloud / partner / front / class?",
+        answer: "Could you please read the dialogue aloud with your partner in front of the class?",
+        acceptedAnswers: [
+          "Could you please read the dialogue aloud with your partner in front of the class?",
+          "Could you read the dialogue aloud with your partner in front of the class, please?",
+          "Could you please read the dialogue aloud with a partner in front of the class?",
+          "Could you read the dialogue aloud with a partner in front of the class, please?"
+        ],
+        blueTokens: ["Could you please", "the", "with your partner", "in front of", "the"],
+        isQuestion: true,
+        vi: "Hai em có thể đọc to đoạn hội thoại cùng nhau trước lớp được không?",
+        explanation: "Có '?' → Nghi vấn lịch sự; 'read ... aloud' + 'with your/a partner' + cụm vị trí 'in front of the class'."
+      },
+      {
+        id: "t1-31",
+        part: "1C",
+        num: 31,
+        level: "B1",
+        prompt: "make sure / bring / workbook / every English lesson",
+        answer: "Please make sure you bring your workbook to every English lesson.",
+        acceptedAnswers: [
+          "Please make sure you bring your workbook to every English lesson.",
+          "Please make sure that you bring your workbook to every English lesson.",
+          "Make sure you bring your workbook to every English lesson.",
+          "Make sure that you bring your workbook to every English lesson."
+        ],
+        blueTokens: ["Please", "make sure", "you", "your", "to"],
+        isQuestion: false,
+        vi: "Hãy đảm bảo các em mang sách bài tập đến mỗi tiết tiếng Anh.",
+        explanation: "Cụm nhấn mạnh 'Please make sure (that) you + V' + 'bring sth to + nơi/sự kiện'."
+      },
+      {
+        id: "t1-32",
+        part: "1C",
+        num: 32,
+        level: "B1+",
+        prompt: "double-check / spelling / punctuation / before / hand in / essay",
+        answer: "Please double-check your spelling and punctuation before handing in your essay.",
+        acceptedAnswers: [
+          "Please double-check your spelling and punctuation before handing in your essay.",
+          "Please double-check your spelling and punctuation before you hand in your essay."
+        ],
+        blueTokens: ["Please", "your", "and", "before handing in"],
+        isQuestion: false,
+        vi: "Vui lòng kiểm tra kỹ chính tả và dấu câu trước khi nộp bài luận.",
+        explanation: "Động từ 'double-check' (kiểm tra lại hai lần) + 'before + V-ing' (handing in) hoặc 'before you hand in'."
+      },
+      {
+        id: "t1-33",
+        part: "1C",
+        num: 33,
+        level: "B1+",
+        prompt: "mind / turn down / volume / speaker / slightly?",
+        answer: "Would you mind turning down the volume of the speaker slightly?",
+        acceptedAnswers: [
+          "Would you mind turning down the volume of the speaker slightly?",
+          "Do you mind turning down the volume of the speaker slightly?",
+          "Would you mind turning down the volume on the speaker slightly?",
+          "Do you mind turning down the volume on the speaker slightly?"
+        ],
+        blueTokens: ["Would you mind", "turning down", "the", "of the"],
+        isQuestion: true,
+        vi: "Em có phiền giảm âm lượng loa xuống một chút được không?",
+        explanation: "Cấu trúc lịch sự B1+: 'Would you mind + V-ing' (turning down) + 'the volume of/on the speaker'."
+      },
+      {
+        id: "t1-34",
+        part: "1C",
+        num: 34,
+        level: "B1+",
+        prompt: "refrain / use / Vietnamese / during / group discussion",
+        answer: "Please refrain from using Vietnamese during the group discussion.",
+        acceptedAnswers: [
+          "Please refrain from using Vietnamese during the group discussion.",
+          "Refrain from using Vietnamese during the group discussion, please."
+        ],
+        blueTokens: ["Please", "from using", "during the"],
+        isQuestion: false,
+        vi: "Vui lòng hạn chế/tránh sử dụng tiếng Việt trong lúc thảo luận nhóm.",
+        explanation: "Cấu trúc B1+ trang trọng: 'refrain from + V-ing' (tránh/kiềm chế làm gì) + 'during the group discussion'."
+      },
+      {
+        id: "t1-35",
+        part: "1C",
+        num: 35,
+        level: "B1+",
+        prompt: "clarify / main argument / concrete example?",
+        answer: "Could you please clarify your main argument with a concrete example?",
+        acceptedAnswers: [
+          "Could you please clarify your main argument with a concrete example?",
+          "Could you clarify your main argument with a concrete example, please?"
+        ],
+        blueTokens: ["Could you please", "your", "with a"],
+        isQuestion: true,
+        vi: "Em có thể làm rõ luận điểm chính của mình bằng một ví dụ cụ thể được không?",
+        explanation: "Có '?' → Nghi vấn lịch sự; 'clarify + O + with a concrete example' (làm rõ bằng một ví dụ cụ thể)."
+      },
+      {
+        id: "t1-36",
+        part: "1C",
+        num: 36,
+        level: "B1+",
+        prompt: "focus / stress / intonation / when / practice / dialogue",
+        answer: "Please focus on your stress and intonation when practicing the dialogue.",
+        acceptedAnswers: [
+          "Please focus on your stress and intonation when practicing the dialogue.",
+          "Please focus on stress and intonation when practicing the dialogue.",
+          "Please focus on your stress and intonation when you practice the dialogue.",
+          "Please focus on stress and intonation when you practice the dialogue."
+        ],
+        blueTokens: ["Please", "focus on", "your", "and", "when practicing", "the"],
+        isQuestion: false,
+        vi: "Vui lòng tập trung vào trọng âm và ngữ điệu khi luyện tập đoạn hội thoại.",
+        explanation: "Collocation 'focus on' + 'when + V-ing' (hoặc 'when you practice') + 'the dialogue'."
+      },
+      {
+        id: "t1-37",
+        part: "1C",
+        num: 37,
+        level: "B1+",
+        prompt: "work / groups of three / carry out / short survey / study habits",
+        answer: "Please work in groups of three to carry out a short survey on study habits.",
+        acceptedAnswers: [
+          "Please work in groups of three to carry out a short survey on study habits.",
+          "Please work in groups of three to carry out a short survey about study habits."
+        ],
+        blueTokens: ["Please", "in groups of three", "to carry out", "a", "on"],
+        isQuestion: false,
+        vi: "Vui lòng làm việc theo nhóm ba người để thực hiện một khảo sát ngắn về thói quen học tập.",
+        explanation: "Kết hợp 'in groups of three' + mục đích 'to carry out' + 'a short survey on/about study habits'."
+      },
+      {
+        id: "t1-38",
+        part: "1C",
+        num: 38,
+        level: "B1+",
+        prompt: "mind / move / chairs / circle / speaking activity?",
+        answer: "Would you mind moving your chairs into a circle for the speaking activity?",
+        acceptedAnswers: [
+          "Would you mind moving your chairs into a circle for the speaking activity?",
+          "Do you mind moving your chairs into a circle for the speaking activity?",
+          "Would you mind moving the chairs into a circle for the speaking activity?",
+          "Do you mind moving the chairs into a circle for the speaking activity?"
+        ],
+        blueTokens: ["Would you mind", "moving", "your", "into a", "for the"],
+        isQuestion: true,
+        vi: "Các em có phiền xếp ghế thành hình tròn cho hoạt động nói không?",
+        explanation: "Cấu trúc 'Would you mind + V-ing' + 'move ... into a circle' + 'for the speaking activity'."
+      },
+      {
+        id: "t1-39",
+        part: "1C",
+        num: 39,
+        level: "B1+",
+        prompt: "pay close attention / verb tenses / while / edit / partner's draft",
+        answer: "Please pay close attention to the verb tenses while editing your partner's draft.",
+        acceptedAnswers: [
+          "Please pay close attention to the verb tenses while editing your partner's draft.",
+          "Please pay close attention to verb tenses while editing your partner's draft.",
+          "Please pay close attention to the verb tenses while you edit your partner's draft.",
+          "Please pay close attention to verb tenses while you edit your partner's draft."
+        ],
+        blueTokens: ["Please", "to", "the", "while editing", "your"],
+        isQuestion: false,
+        vi: "Vui lòng chú ý kỹ đến các thì của động từ trong khi sửa bài nháp cho bạn.",
+        explanation: "Collocation 'pay close attention to' + 'while editing / while you edit' + 'your partner's draft'."
+      },
+      {
+        id: "t1-40",
+        part: "1C",
+        num: 40,
+        level: "B1+",
+        prompt: "run through / presentation slides / one last time / before / class / begin?",
+        answer: "Could you please run through your presentation slides one last time before the class begins?",
+        acceptedAnswers: [
+          "Could you please run through your presentation slides one last time before the class begins?",
+          "Could you run through your presentation slides one last time before the class begins, please?",
+          "Could you please run through your presentation slides one last time before class begins?",
+          "Could you run through your presentation slides one last time before class begins, please?"
+        ],
+        blueTokens: ["Could you please", "run through", "your", "before the", "begins"],
+        isQuestion: true,
+        vi: "Em có thể xem qua lại các slide thuyết trình lần cuối trước khi lớp học bắt đầu được không?",
+        explanation: "Có '?' → Nghi vấn lịch sự; phrasal verb 'run through' (điểm qua nhanh) + 'before (the) class begins' (hiện tại đơn chỉ tương lai)."
+      },
+      {
+        id: "t1-41",
+        part: "1C",
+        num: 41,
+        level: "B1+",
+        prompt: "make sure / write / student ID / bottom / answer sheet / in ink",
+        answer: "Please make sure you write your student ID at the bottom of the answer sheet in ink.",
+        acceptedAnswers: [
+          "Please make sure you write your student ID at the bottom of the answer sheet in ink.",
+          "Please make sure that you write your student ID at the bottom of the answer sheet in ink.",
+          "Make sure you write your student ID at the bottom of the answer sheet in ink.",
+          "Make sure that you write your student ID at the bottom of the answer sheet in ink."
+        ],
+        blueTokens: ["Please", "make sure", "you", "your", "at the bottom of", "the", "in ink"],
+        isQuestion: false,
+        vi: "Hãy đảm bảo các em viết mã số sinh viên ở cuối phiếu trả lời bằng bút mực.",
+        explanation: "Kết hợp 'make sure (that) you + V' + 'at the bottom of the answer sheet' + 'in ink' (viết bằng bút mực)."
       }
     ],
 
